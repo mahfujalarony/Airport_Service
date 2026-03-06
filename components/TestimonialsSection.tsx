@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 
 function cn(...classes: Array<string | false | undefined | null>) {
   return classes.filter(Boolean).join(" ");
@@ -56,22 +56,22 @@ export default function TestimonialsSection() {
     []
   );
 
-  const container = {
+  const container: Variants = {
     hidden: { opacity: 0, y: 10 },
     show: {
       opacity: 1,
       y: 0,
       transition: {
         duration: 0.55,
-        ease: "easeOut",
+        ease: [0.16, 1, 0.3, 1],
         staggerChildren: 0.08,
       },
     },
   };
 
-  const item = {
+  const item: Variants = {
     hidden: { opacity: 0, y: 14 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
+    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
   };
 
   return (

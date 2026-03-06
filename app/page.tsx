@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import Pricing from "@/components/Pricing";
 import StatsSection from "@/components/StatsSection";
@@ -32,7 +32,7 @@ export default function HomePage() {
     return () => clearInterval(t);
   }, [heroImages.length]);
 
-  const serviceContainer = {
+  const serviceContainer: Variants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
@@ -40,7 +40,7 @@ export default function HomePage() {
     },
   };
 
-  const serviceItem = {
+  const serviceItem: Variants = {
     hidden: { opacity: 0, y: 26, x: -8, rotate: -1.5, scale: 0.98 },
     show: {
       opacity: 1,
