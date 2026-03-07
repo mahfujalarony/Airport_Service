@@ -18,11 +18,27 @@ function buildRedirectUrl(base: string, path: string) {
   return new URL(path, base).toString();
 }
 
+function getBaseUrl(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin) return origin;
+
+  const proto = request.headers.get("x-forwarded-proto") || "http";
+  const host =
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host");
+
+  if (host) {
+    return `${proto}://${host}`;
+  }
+
+  return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+}
+
 export async function POST(request: Request) {
   const storeId = process.env.SSLCOMMERZ_STORE_ID;
   const storePass = process.env.SSLCOMMERZ_STORE_PASS;
   const baseUrl = process.env.SSLCOMMERZ_BASE_URL || "https://sandbox.sslcommerz.com";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getBaseUrl(request);
 
   if (!storeId || !storePass) {
     return NextResponse.json(
