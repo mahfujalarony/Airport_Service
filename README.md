@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Airport Service Booking
+
+Next.js app for airport transfer booking, payment (SSLCommerz), profile, and admin management.
+
+## Features
+- Booking flow with plan selection and trip details
+- SSLCommerz payment initiation with success/fail/cancel handling
+- Profile page with booking summary
+- Admin dashboard to view and delete bookings
+- MongoDB (direct driver) + Prisma client available
+
+## Tech Stack
+- Next.js 16 (App Router)
+- React 19
+- MongoDB
+- Prisma Client
+- Tailwind CSS v4
 
 ## Getting Started
-
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Open `http://localhost:3000`.
+
+## Environment Variables
+Create `.env`:
+```bash
+DATABASE_URL="mongodb+srv://USER:PASSWORD@HOST/DBNAME"
+SSLCOMMERZ_STORE_ID="your_store_id"
+SSLCOMMERZ_STORE_PASS="your_store_pass"
+SSLCOMMERZ_BASE_URL="https://sandbox.sslcommerz.com"
+NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
+```bash
+npm run dev
+npm run build
+npm run start
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Admin
+- Admin panel: `/admin`
+- API: `GET /api/admin/bookings`, `DELETE /api/admin/bookings?bookingId=...`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Booking & Payment
+- Booking page: `/booking`
+- Payment page: `/booking/payment`
+- Payment callbacks:
+  - `/api/payments/sslcommerz/success`
+  - `/api/payments/sslcommerz/fail`
+  - `/api/payments/sslcommerz/cancel`
+  - `/api/payments/sslcommerz/ipn`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment Notes (Vercel)
+- Set all environment variables on Vercel.
+- Prisma client is generated on install via `postinstall`.
+- If schema changes, run `prisma db push` against your production DB before deploying.
