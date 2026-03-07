@@ -108,18 +108,12 @@ export default function SuccessPage() {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/"
+            href="/profile"
             className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
           >
-            Back to Home
+            Go to Dashboard
           </Link>
 
-          <Link
-            href="/booking"
-            className="inline-flex items-center justify-center rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            Book Another Ride
-          </Link>
         </div>
       </div>
     </main>

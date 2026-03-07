@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getMongoClient } from "@/app/lib/mongodb";
 
 export const runtime = "nodejs";
 
@@ -25,11 +26,43 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const valId = form.get("val_id")?.toString() || "";
   const tranId = form.get("tran_id")?.toString() || "";
+  const amount = form.get("amount")?.toString() || "";
 
   let status = "SUCCESS";
   if (valId) {
     const validation = await validatePayment(valId);
     status = validation?.status || status;
+  }
+
+  if (tranId) {
+    const paymentStatus =
+      status === "VALID" || status === "VALIDATED" ? "confirmed" : "pending";
+    const update: Record<string, unknown> = {
+      status: paymentStatus,
+      paymentStatus: status,
+      paidAt: new Date(),
+      updatedAt: new Date(),
+    };
+    if (amount) {
+      update.paidAmount = Number(amount);
+    }
+
+    try {
+      const client = await getMongoClient();
+      const db = client.db();
+      await db.collection("bookings").updateOne(
+        { bookingId: tranId },
+        {
+          $set: update,
+        }
+      );
+    } catch (error) {
+      console.error("Failed to update booking payment status", {
+        tranId,
+        status,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   const redirectUrl = new URL("/booking/success", request.url);

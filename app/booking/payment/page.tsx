@@ -5,6 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 
 type BookingData = {
   bookingId: string;
+  planId?: string;
+  planName?: string;
+  planPriceUsd?: string;
+  planPriceBdt?: number;
   pickup: string;
   dropoff: string;
   date: string;
@@ -245,6 +249,14 @@ export default function PaymentPage() {
                 <h3 className="text-xl font-semibold">Payment Summary</h3>
 
                 <div className="mt-6 space-y-4 text-sm">
+                  {booking.planName ? (
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-gray-500 dark:text-gray-400">
+                        Plan
+                      </span>
+                      <span className="font-medium">{booking.planName}</span>
+                    </div>
+                  ) : null}
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-gray-500 dark:text-gray-400">
                       Base Fare

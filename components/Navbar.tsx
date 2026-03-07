@@ -79,6 +79,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   // scroll effect
   useEffect(() => {
@@ -101,6 +102,33 @@ export default function Navbar() {
   // close on route change
   useEffect(() => {
     setDrawerOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const checkAuth = () => {
+      const token = localStorage.getItem("token");
+      setIsLoggedIn(Boolean(token));
+    };
+
+    checkAuth();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "token") {
+        checkAuth();
+      }
+    };
+    const onFocus = () => checkAuth();
+    const onVisibility = () => checkAuth();
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [pathname]);
 
   // close on escape
@@ -177,6 +205,15 @@ export default function Navbar() {
               >
                 Contact Us
               </Link>
+
+              {isLoggedIn ? (
+                <Link
+                  href="/profile"
+                  className={cn(linkBase, pathname?.startsWith("/profile") ? linkActive : linkIdle)}
+                >
+                  Profile
+                </Link>
+              ) : null}
 
               {/* Theme icon */}
               <ThemeIconToggle />
@@ -286,10 +323,11 @@ export default function Navbar() {
               <MobileLink href="/about" label="About" pathname={pathname} />
               <MobileLink href="/#pricing" label="Book Now" pathname={pathname} />
 
-
-
               <MobileLink href="/#faq" label="FAQ" pathname={pathname} />
               <MobileLink href="/#contact" label="Contact Us" pathname={pathname} />
+              {isLoggedIn ? (
+                <MobileLink href="/profile" label="Profile" pathname={pathname} />
+              ) : null}
             </div>
 
             <Link

@@ -91,11 +91,11 @@ export default function AssistanceServicesSection() {
               </ul>
 
               <Link
-                href="/booking"
+                href="/#pricing"
                 className="mt-8 inline-flex w-full items-center justify-center rounded-2xl py-3 text-sm font-extrabold transition
                            bg-cyan-600 text-white hover:bg-cyan-500 shadow-lg shadow-cyan-600/20"
               >
-                Book Now
+                View Plans
               </Link>
             </motion.div>
           ))}

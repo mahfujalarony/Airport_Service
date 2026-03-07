@@ -38,6 +38,16 @@ export default function Footer({ id }: { id: string }) {
                   Chat Now
                 </a>
               </p>
+
+              <p>
+                💬 Login Your Account:{" "}
+                <Link
+                  href="/login"
+                  className="font-semibold text-green-600 hover:underline"
+                >
+                  Login Here
+                </Link>
+              </p>
             </div>
 
             {/* Social Icons */}

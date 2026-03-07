@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+}
+
+
+model Booking {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId     String   @unique
+
+  // plan
+  planId        String
+  planName      String
+  planPriceUsd  String
+  planPriceBdt  Int
+
+  // trip
+  pickup        String
+  dropoff       String
+  date          String
+  time          String
+  passengers    String
+  luggage       String
+  bagWeight     String?
+  flight        String?
+
+  // passenger
+  name          String
+  phone         String
+  email         String?
+  notes         String?
+
+  // payment
+  estimatedFare Int
+  paymentMethod String
+  status        String
+
+  createdAt     DateTime @default(now())
+}

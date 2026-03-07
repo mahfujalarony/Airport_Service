@@ -1,12 +1,44 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+function cn(...classes: Array<string | false | undefined | null>) {
+  return classes.filter(Boolean).join(" ");
+}
+
+const PLANS = [
+  {
+    id: "silver",
+    name: "Silver",
+    priceUsd: "4.99",
+    priceBdt: 500,
+    note: "Basic assistance",
+  },
+  {
+    id: "gold",
+    name: "Gold",
+    priceUsd: "8.99",
+    priceBdt: 1000,
+    note: "Most popular",
+  },
+  {
+    id: "platinum",
+    name: "Platinum",
+    priceUsd: "12.99",
+    priceBdt: 1500,
+    note: "For foreigner service",
+  },
+];
 
 export default function Page() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const planParam = searchParams.get("plan");
+  const priceParam = searchParams.get("price");
 
   const [form, setForm] = useState({
+    planId: "",
     pickup: "",
     dropoff: "",
     date: "",
@@ -20,18 +52,67 @@ export default function Page() {
     email: "",
     notes: "",
   });
+  const [planError, setPlanError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const selectedPlan = useMemo(
+    () => PLANS.find((plan) => plan.id === form.planId),
+    [form.planId]
+  );
+
+  useEffect(() => {
+    const fromPlan =
+      planParam && PLANS.find((plan) => plan.id === planParam.toLowerCase());
+    const fromPrice =
+      !fromPlan && priceParam
+        ? PLANS.find((plan) => plan.priceUsd === priceParam)
+        : undefined;
+    const match = fromPlan || fromPrice;
+    if (!match) return;
+    setForm((prev) =>
+      prev.planId === match.id ? prev : { ...prev, planId: match.id }
+    );
+    setPlanError("");
+
+    const isBookingData = localStorage.getItem("airport_booking");
+    if (isBookingData) {
+      setForm((prev) => {
+        try {
+          const data = JSON.parse(isBookingData);
+          if (data && typeof data === "object") {
+            return { ...prev, ...data };
+          }
+        } catch {
+          console.log("error");
+        }
+        return prev;
+      });
+    }
+  }, [planParam, priceParam]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
+    if (e.target.name === "planId") {
+      setPlanError("");
+    }
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!selectedPlan) {
+      setPlanError("Please select a plan.");
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError("");
 
     const bookingId =
       typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -41,15 +122,34 @@ export default function Page() {
     const bookingData = {
       ...form,
       bookingId,
-      estimatedFare: 0,
+      planName: selectedPlan.name,
+      planPriceUsd: selectedPlan.priceUsd,
+      planPriceBdt: selectedPlan.priceBdt,
+      estimatedFare: selectedPlan.priceBdt,
       paymentMethod: "sslcommerz",
       status: "pending",
       createdAt: new Date().toISOString(),
     };
 
-    localStorage.setItem("airport_booking", JSON.stringify(bookingData));
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingData),
+      });
 
-    router.push("/booking/payment");
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.message || "Failed to save booking.");
+      }
+
+      localStorage.setItem("airport_booking", JSON.stringify(data.booking));
+      router.push("/booking/payment");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong.";
+      setSubmitError(message);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -68,6 +168,72 @@ export default function Page() {
           onSubmit={handleSubmit}
           className="space-y-8 rounded-2xl border border-gray-200 p-8 shadow-sm dark:border-gray-800"
         >
+          {/* plan selection */}
+          <div>
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Choose Your Plan</h2>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Select a plan before continuing with the booking form.
+                </p>
+              </div>
+              {selectedPlan ? (
+                <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  Selected: {selectedPlan.name}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {PLANS.map((plan) => {
+                const isSelected = plan.id === form.planId;
+                return (
+                  <label
+                    key={plan.id}
+                    className={cn(
+                      "cursor-pointer rounded-2xl border p-4 transition",
+                      "bg-white shadow-sm dark:bg-gray-900",
+                      isSelected
+                        ? "border-blue-500 ring-2 ring-blue-500/30"
+                        : "border-gray-200 hover:border-blue-300 dark:border-gray-800"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="planId"
+                      value={plan.id}
+                      checked={isSelected}
+                      onChange={handleChange}
+                      required
+                      className="sr-only"
+                    />
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold uppercase tracking-wide">
+                        {plan.name}
+                      </p>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        {plan.note}
+                      </span>
+                    </div>
+                    <div className="mt-3 flex items-baseline gap-2">
+                      <p className="text-2xl font-extrabold">
+                        ${plan.priceUsd}
+                      </p>
+                      <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">
+                        / BDT {plan.priceBdt}
+                      </p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+
+            {planError ? (
+              <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                {planError}
+              </p>
+            ) : null}
+          </div>
 
           {/* Trip locations */}
           <div className="grid gap-6 md:grid-cols-2">
@@ -276,10 +442,16 @@ export default function Page() {
           <div className="border-t pt-6 dark:border-gray-800">
             <button
               type="submit"
-              className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
+              disabled={submitting}
+              className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Continue to Payment
+              {submitting ? "Saving..." : "Continue to Payment"}
             </button>
+            {submitError ? (
+              <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                {submitError}
+              </p>
+            ) : null}
           </div>
 
         </form>

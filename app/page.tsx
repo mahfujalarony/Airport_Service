@@ -130,15 +130,6 @@ export default function HomePage() {
               </Link>
             </motion.div>
 
-            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-              <Link
-                href="/service"
-                className="rounded-xl bg-white/15 px-5 py-3 text-sm font-bold text-white
-                           ring-1 ring-white/20 hover:bg-white/20 hover:ring-white/35 transition"
-              >
-                View Services
-              </Link>
-            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -219,29 +210,6 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div variants={serviceItem} className="flex flex-wrap gap-3">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  href="/contact"
-                  className="rounded-xl bg-black/5 dark:bg-white/10 px-5 py-3 text-sm font-bold
-                             text-black dark:text-white ring-1 ring-black/10 dark:ring-white/15
-                             hover:bg-black/10 dark:hover:bg-white/15 transition"
-                >
-                  Contact Us
-                </Link>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  href="/booking"
-                  className="rounded-xl bg-cyan-500/15 dark:bg-cyan-400/20 px-5 py-3 text-sm font-bold
-                             text-cyan-900 dark:text-cyan-100 ring-1 ring-cyan-600/25 dark:ring-cyan-300/30
-                             hover:bg-cyan-500/20 dark:hover:bg-cyan-400/25 transition"
-                >
-                  Book Now
-                </Link>
-              </motion.div>
-            </motion.div>
           </div>
         </motion.div>
       </section>
@@ -279,16 +247,6 @@ export default function HomePage() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  href="/service"
-                  className="rounded-xl bg-black/5 dark:bg-white/10 px-5 py-3 text-sm font-bold
-                             text-black dark:text-white ring-1 ring-black/10 dark:ring-white/15
-                             hover:bg-black/10 dark:hover:bg-white/15 transition"
-                >
-                  View Services
-                </Link>
-              </motion.div>
 
               <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                 <Link

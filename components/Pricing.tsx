@@ -25,7 +25,7 @@ const TIERS: Tier[] = [
       "From Departure Drop-off up to immigration OR After immigration up to arrival pickup point.",
     features: ["Per Passenger Charge", "Luggage Handling", "Warmly Receive Passenger"],
     ctaLabel: "Book Now",
-    ctaHref: "/booking",
+    ctaHref: "/booking?plan=silver",
   },
   {
     name: "GOLD",
@@ -41,7 +41,7 @@ const TIERS: Tier[] = [
       "Per Passenger Charge",
     ],
     ctaLabel: "Book Now",
-    ctaHref: "/booking",
+    ctaHref: "/booking?plan=gold",
     highlighted: true,
   },
   {
@@ -56,7 +56,7 @@ const TIERS: Tier[] = [
       "Per Passenger Charge",
     ],
     ctaLabel: "Book Now",
-    ctaHref: "/booking",
+    ctaHref: "/booking?plan=platinum",
   },
 ];
 
